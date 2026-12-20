@@ -18,6 +18,8 @@ services:
       args:
         DOCKER_BUILDKIT: 1
     restart: always
+    env_file:
+      - api.env
     depends_on:
       - api
       - web
@@ -44,7 +46,7 @@ services:
     restart: always
     command: ./bin/docker-entrypoint-api.sh
     env_file:
-      - ./apps/api/.env
+      - api.env
     depends_on:
       - plane-db
       - plane-redis
@@ -59,7 +61,7 @@ services:
     restart: always
     command: ./bin/docker-entrypoint-worker.sh
     env_file:
-      - ./apps/api/.env
+      - api.env
     depends_on:
       - api
       - plane-db
@@ -75,7 +77,7 @@ services:
     restart: always
     command: ./bin/docker-entrypoint-beat.sh
     env_file:
-      - ./apps/api/.env
+      - api.env
     depends_on:
       - api
       - plane-db
@@ -91,7 +93,7 @@ services:
     restart: no
     command: ./bin/docker-entrypoint-migrator.sh
     env_file:
-      - ./apps/api/.env
+      - api.env
     depends_on:
       - plane-db
       - plane-redis
@@ -103,6 +105,8 @@ services:
       dockerfile: ./apps/live/Dockerfile.live
       args:
         DOCKER_BUILDKIT: 1
+    env_file:
+      - live.env
     restart: always
 
   plane-db:
@@ -164,6 +168,8 @@ services:
     environment:
       FILE_SIZE_LIMIT: ${FILE_SIZE_LIMIT:-5242880}
       BUCKET_NAME: ${AWS_S3_BUCKET_NAME:-uploads}
+    env_file:
+      - .env
     depends_on:
       - web
       - api
